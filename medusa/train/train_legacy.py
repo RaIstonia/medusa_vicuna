@@ -251,65 +251,6 @@ def preprocess(
         attention_mask=input_ids.ne(tokenizer.pad_token_id),
     )
 
-# def preprocess(
-#     sources,
-#     tokenizer: transformers.PreTrainedTokenizer,
-# ) -> Dict:
-#     """
-#     Preprocesses conversation data and tokenizes it for model input.
-
-#     Args:
-#         sources: A list of conversation sources.
-#         tokenizer (transformers.PreTrainedTokenizer): The tokenizer to use for tokenization.
-
-#     Returns:
-#         Dict: A dictionary containing tokenized inputs, labels, and attention mask.
-#     """
-
-#     # Apply prompt templates
-#     conversations = []
-#     prompts = []
-#     # # import pdb; pdb.set_trace()
-#     for i, conversation in enumerate(sources):
-#         prompt = tokenizer.apply_chat_template(conversation, tokenize=False)
-#         prompts.append(prompt)
-#         conversations.append(conversation)
-
-#     # Tokenize conversations
-#     encoding = tokenizer(
-#         prompts,
-#         return_tensors="pt",
-#         padding="max_length",
-#         truncation=True,
-#         return_offsets_mapping=True,
-#     )
-#     # Set everything to be ignored, except the assistant part
-#     targets = torch.full_like(encoding.input_ids, IGNORE_TOKEN_ID)
-#     input_ids = encoding.input_ids
-
-#     # Mask targets. Only compute loss on the assistant outputs.
-#     for conv_index, (conversation, target, prompt) in enumerate(zip(conversations, targets, prompts)):
-
-#         for turn in conversation:
-#             if turn["role"] == "assistant":
-#                 content = turn["content"]
-#                 # Unfortunate strip() necessary because chat templates are doing the same.
-#                 start = prompt.index(content.strip())
-#                 stop = start + len(content)
-#                 indices= []
-#                 for tok_index, (tok_start, tok_stop) in enumerate(encoding.offset_mapping[conv_index]):
-#                     if tok_stop >= start or tok_start < tok_stop:
-#                         indices.append(tok_index)
-#                 target[indices] = encoding.input_ids[conv_index][indices]
-
-
-#     return dict(
-#         input_ids=input_ids,
-#         labels=targets,
-#         attention_mask=input_ids.ne(tokenizer.pad_token_id),
-#     )
-
-
 class SupervisedDataset(Dataset):
     """Dataset for supervised fine-tuning.
 
